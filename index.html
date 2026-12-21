@@ -1,362 +1,875 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Veltrex Store</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ChatHub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #1e1f22; color: #f2f3f5; height: 100dvh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
 
-        body {
-            background-color: #ffffff;
-            color: #111111;
-            overflow-x: hidden;
-        }
+    #auth-screen {
+      background: #2b2d31; padding: 28px; border-radius: 12px; width: 92%; max-width: 380px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    #auth-screen h2 { text-align: center; margin-bottom: 20px; }
+    .auth-tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid #3f4147; }
+    .auth-tab {
+      flex: 1; padding: 10px; text-align: center; cursor: pointer; color: #949ba4; font-weight: bold; user-select: none;
+    }
+    .auth-tab.active { color: #fff; border-bottom: 2px solid #5865f2; }
+    .input-group { margin-bottom: 15px; }
+    .input-group label { display: block; font-size: 12px; color: #b5bac1; margin-bottom: 6px; text-transform: uppercase; }
+    .input-group input {
+      width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #1e1f22;
+      background: #1e1f22; color: #fff; outline: none; font-size: 16px;
+    }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 6px; background: #5865f2;
+      color: #fff; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 15px;
+    }
+    .btn:hover { background: #4752c4; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm { padding: 7px 11px; font-size: 13px; width: auto; }
+    .btn-danger { background: #da373c; }
+    .btn-danger:hover { background: #a1282c; }
+    .btn-success { background: #23a559; }
+    .btn-warning { background: #d97706; }
+    .btn-warning:hover { background: #b45309; }
+    #auth-error { color: #fa777c; font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; word-break: break-word; }
 
-        /* FEJLÉC (A csíkkal) */
-        header {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 30px 40px;
-            border-bottom: 2px solid #111111; 
-            background: white;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
+    #app-screen { display: none; width: 100%; height: 100dvh; flex-direction: column; }
+    .top-bar {
+      height: 54px; background: #1e1f22; border-bottom: 1px solid #3f4147;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px; flex-shrink: 0;
+    }
+    .nav-switcher { display: flex; gap: 8px; }
+    .nav-btn {
+      padding: 8px 14px; border-radius: 6px; border: none; background: #2b2d31;
+      color: #b5bac1; font-weight: bold; cursor: pointer; position: relative; transition: 0.2s; font-size: 14px;
+    }
+    .nav-btn.active { background: #5865f2; color: #fff; }
+    .nav-btn.has-unread {
+      background: #f0b232 !important;
+      color: #1e1f22 !important;
+      box-shadow: 0 0 10px rgba(240, 178, 50, 0.5);
+    }
+    .user-info { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    #current-user-label { max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-        .logo {
-            font-size: 28px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 4px;
-        }
+    .main-body { display: flex; flex: 1; overflow: hidden; position: relative; }
+    .sidebar {
+      width: 290px; background: #2b2d31; border-right: 1px solid #3f4147;
+      display: flex; flex-direction: column; padding: 14px; overflow-y: auto; flex-shrink: 0;
+    }
 
-        /* TERMÉK RÁCS */
-        .product-grid {
-            display: flex;
-            justify-content: center;
-            gap: 60px;
-            padding: 60px 40px;
-            flex-wrap: wrap;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+    .search-mail-row { display: flex; gap: 6px; margin-bottom: 12px; position: relative; }
+    .search-mail-row input {
+      flex: 1; padding: 10px; border-radius: 6px; border: none; background: #1e1f22; color: #fff; outline: none; font-size: 15px;
+    }
+    .icon-btn {
+      background: #1e1f22; border: none; color: #f2f3f5; padding: 8px 12px;
+      border-radius: 6px; cursor: pointer; position: relative; font-size: 16px;
+    }
+    .icon-btn:hover { background: #3f4147; }
+    .badge {
+      position: absolute; top: -4px; right: -4px; background: #da373c; color: #fff;
+      font-size: 10px; padding: 2px 5px; border-radius: 10px; font-weight: bold;
+    }
 
-        .product-card {
-            width: 320px;
-            display: flex;
-            flex-direction: column;
-            cursor: pointer;
-        }
+    .panel-box {
+      background: #1e1f22; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 13px;
+    }
+    .list-title { font-size: 11px; text-transform: uppercase; color: #949ba4; margin: 12px 0 6px; font-weight: bold; }
+    .list-item {
+      padding: 12px; border-radius: 6px; cursor: pointer; display: flex;
+      justify-content: space-between; align-items: center; margin-bottom: 5px; color: #dbdee1; transition: 0.15s;
+    }
+    .list-item:hover, .list-item.active { background: #3f4147; color: #fff; }
+    .list-item.unread-item {
+      background: rgba(240, 178, 50, 0.2);
+      border-left: 4px solid #f0b232;
+      color: #fff;
+      font-weight: bold;
+    }
+    .unread-pill {
+      background: #f0b232; color: #1e1f22; font-size: 10px; font-weight: bold;
+      padding: 2px 6px; border-radius: 10px;
+    }
 
-        .product-image-container {
-            background-color: #f6f6f6;
-            width: 100%;
-            height: 320px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            margin-bottom: 15px;
-        }
+    .chat-area { flex: 1; display: flex; flex-direction: column; background: #313338; min-width: 0; }
+    .chat-header {
+      height: 52px; border-bottom: 1px solid #3f4147; padding: 0 14px;
+      display: flex; align-items: center; gap: 10px; font-weight: bold; flex-shrink: 0;
+    }
+    #mobile-back-btn {
+      display: none; background: #2b2d31; border: none; color: #fff;
+      padding: 6px 10px; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold;
+    }
+    #chat-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-        .product-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.3s ease;
-        }
+    .messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 80%; padding: 10px 14px; border-radius: 10px; background: #2b2d31; word-wrap: break-word; }
+    .msg.mine { align-self: flex-end; background: #5865f2; }
+    .msg-meta { font-size: 11px; color: #b5bac1; margin-bottom: 4px; }
+    .msg.mine .msg-meta { color: #e0e3ff; }
 
-        .product-card:hover .product-image {
-            transform: scale(1.03);
-        }
+    .chat-input-bar {
+      padding: 10px 12px; background: #313338; border-top: 1px solid #3f4147; display: flex; gap: 8px; flex-shrink: 0;
+    }
+    .chat-input-bar input {
+      flex: 1; padding: 11px; border-radius: 8px; border: none; background: #383a40; color: #fff; outline: none; font-size: 16px;
+    }
 
-        .product-info {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            text-align: center;
-        }
+    .admin-bar {
+      background: #232428; padding: 10px 12px; border-bottom: 1px solid #3f4147;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; flex-shrink: 0;
+    }
+    .admin-bar select, .admin-bar input {
+      padding: 6px; border-radius: 4px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; outline: none;
+    }
+    .member-tag {
+      display: inline-flex; align-items: center; gap: 6px; background: #3f4147;
+      padding: 4px 8px; border-radius: 4px; margin-left: 4px;
+    }
 
-        .product-name {
-            font-size: 18px;
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        /* FELUGRÓ TERMÉK ABLAK (MODAL) */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-
-        .modal-overlay.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .modal-container {
-            background: white;
-            width: 90%;
-            max-width: 850px;
-            display: flex;
-            position: relative;
-            border-radius: 4px;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background: none;
-            border: none;
-            font-size: 32px;
-            line-height: 1;
-            cursor: pointer;
-            z-index: 10;
-            color: #111111;
-        }
-
-        .modal-left {
-            width: 50%;
-            background: #f6f6f6;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-img {
-            width: 100%;
-            height: 100%;
-            max-height: 500px;
-            object-fit: cover;
-            cursor: zoom-in; /* Jelzi, hogy a kép nagyítható */
-        }
-
-        .modal-right {
-            width: 50%;
-            padding: 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .modal-title {
-            font-size: 26px;
-            font-weight: 700;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            border-bottom: 2px solid #111111;
-            padding-bottom: 10px;
-        }
-
-        .modal-desc {
-            font-size: 14px;
-            color: #111111;
-            line-height: 1.8;
-        }
-
-        .modal-desc ul {
-            list-style-type: none;
-        }
-
-        .modal-desc li {
-            margin-bottom: 8px;
-            position: relative;
-            padding-left: 15px;
-        }
-
-        .modal-desc li::before {
-            content: "•";
-            position: absolute;
-            left: 0;
-            color: #111111;
-        }
-
-        /* TELJES KÉPERNYŐS NAGYÍTÓ PANEL */
-        .zoom-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: 200;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-            cursor: zoom-out;
-        }
-
-        .zoom-overlay.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .zoom-img {
-            max-width: 95%;
-            max-height: 95%;
-            object-fit: contain;
-        }
-
-        @media (max-width: 768px) {
-            .modal-container {
-                flex-direction: column;
-                max-height: 90vh;
-                overflow-y: auto;
-            }
-            .modal-left, .modal-right {
-                width: 100%;
-            }
-            .modal-right {
-                padding: 25px;
-            }
-        }
-    </style>
+    /* MOBIL NÉZET (768px alatt) */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        border-right: none;
+      }
+      .chat-area {
+        display: none;
+        width: 100%;
+      }
+      #mobile-back-btn {
+        display: inline-block;
+      }
+      /* Ha megnyitottál egy beszélgetést mobilon */
+      .main-body.mobile-chat-open .sidebar {
+        display: none;
+      }
+      .main-body.mobile-chat-open .chat-area {
+        display: flex;
+      }
+    }
+  </style>
 </head>
 <body>
-    <!-- ÜDVÖZLŐ ABLAK BELÉPÉSKOR -->
-<div id="welcomeOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(5px);">
-    <div style="background: white; padding: 40px; border-radius: 8px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-width: 400px; width: 90%;">
-        <p style="font-size: 18px; font-weight: 500; margin-bottom: 25px; line-height: 1.6; text-transform: uppercase; letter-spacing: 1px;">Ez az oldal bemutatja a terméket</p>
-        <button style="background: #111111; color: white; border: none; padding: 12px 35px; font-size: 15px; font-weight: 600; border-radius: 25px; cursor: pointer; text-transform: uppercase; transition: background 0.2s;" onclick="document.getElementById('welcomeOverlay').style.display = 'none';">Rendben</button>
+
+  <!-- BEJELENTKEZÉS / REGISZTRÁCIÓ -->
+  <div id="auth-screen">
+    <h2>ChatHub</h2>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" onclick="switchAuthTab(false)">Bejelentkezés</div>
+      <div class="auth-tab" id="tab-register" onclick="switchAuthTab(true)">Regisztráció</div>
     </div>
-</div>
+    <div class="input-group">
+      <label>Username (Felhasználónév)</label>
+      <input type="text" id="auth-username" placeholder="pl. kovacs_janos" />
+    </div>
+    <div class="input-group">
+      <label>Password (Jelszó - min. 6 karakter)</label>
+      <input type="password" id="auth-password" placeholder="••••••" />
+    </div>
+    <button type="button" class="btn" id="auth-submit" onclick="handleAuthSubmit()">Bejelentkezés</button>
+    <div id="auth-error"></div>
+  </div>
 
-
-    <!-- FEJLÉC ÉS A CSÍK -->
-    <header>
-        <div class="logo">Veltrex</div>
-    </header>
-
-    <!-- TERMÉK LISTA -->
-    <main class="product-grid">
-        
-        <!-- 1. TERMÉK (Nadrág) -->
-        <div class="product-card" onclick="openProduct('Veltrex rövidnadrág', 'nadrág.jpg', 'pants')">
-            <div class="product-image-container">
-                <img class="product-image" src="nadrág.jpg" alt="Veltrex nadrág">
-            </div>
-            <div class="product-info">
-                <div class="product-name">Veltrex nadrág</div>
-            </div>
-        </div>
-
-        <!-- 2. TERMÉK (Póló) -->
-        <div class="product-card" onclick="openProduct('Veltrex poló', 'poló.jpg', 'tshirt')">
-            <div class="product-image-container">
-                <img class="product-image" src="poló.jpg" alt="Veltrex poló">
-            </div>
-            <div class="product-info">
-                <div class="product-name">Veltrex poló</div>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- TERMÉK INFÓ FELUGRÓ ABLAK -->
-    <div class="modal-overlay" id="productModal" onclick="closeProductOutside(event)">
-        <div class="modal-container" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeProduct()">&times;</button>
-            
-            <div class="modal-left">
-                <img id="modalImg" class="modal-img" src="" alt="Termék képe" onclick="zoomImage()">
-            </div>
-            
-            <div class="modal-right">
-                <h2 id="modalTitle" class="modal-title"></h2>
-                <div class="modal-desc" id="modalDescription"></div>
-            </div>
-        </div>
+  <!-- FŐ ALKALMAZÁS -->
+  <div id="app-screen">
+    <div class="top-bar">
+      <div class="nav-switcher">
+        <button type="button" class="nav-btn active" id="mode-group">Group</button>
+        <button type="button" class="nav-btn" id="mode-friends">Friends</button>
+      </div>
+      <div class="user-info">
+        <span id="current-user-label"></span>
+        <button type="button" class="btn btn-sm btn-danger" id="logout-btn">Kilépés</button>
+      </div>
     </div>
 
-    <!-- TELJES KÉPERNYŐS NAGYÍTÓ PANEL -->
-    <div class="zoom-overlay" id="zoomOverlay" onclick="closeZoom()">
-        <img id="zoomImg" class="zoom-img" src="" alt="Nagyított termékkép">
+    <div class="main-body" id="main-body">
+      <div class="sidebar">
+        <div id="sidebar-group">
+          <div class="list-title">Közös tér</div>
+          <div class="list-item active" id="btn-public-chat"># Public Chat</div>
+
+          <div class="list-title">Új csoport létrehozása</div>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input type="text" id="new-group-name" placeholder="Csoport neve..." style="flex:1; padding:10px; border-radius:6px; border:none; background:#1e1f22; color:#fff; font-size:15px;" />
+            <button type="button" class="btn btn-sm" id="create-group-btn" style="padding:0 14px;">+</button>
+          </div>
+
+          <div class="list-title">Csoportjaim</div>
+          <div id="group-list"></div>
+        </div>
+
+        <div id="sidebar-friends" style="display:none;">
+          <div class="search-mail-row">
+            <input type="text" id="friend-search-input" placeholder="Barát keresése..." />
+            <button type="button" class="icon-btn" id="friend-search-btn" title="Keresés">🔍</button>
+            <button type="button" class="icon-btn" id="mail-toggle-btn" title="Baráti kérelmek">
+              ✉️ <span class="badge" id="mail-badge" style="display:none;">0</span>
+            </button>
+          </div>
+
+          <div id="search-result-box" class="panel-box" style="display:none;"></div>
+
+          <div id="mail-box" class="panel-box" style="display:none;">
+            <div style="font-weight:bold; margin-bottom:6px;">Beérkező kérelmek</div>
+            <div id="friend-requests-list">Nincs új kérelem.</div>
+          </div>
+
+          <div class="list-title">Barátaim</div>
+          <div id="friends-list"></div>
+        </div>
+      </div>
+
+      <div class="chat-area">
+        <div class="chat-header">
+          <button type="button" id="mobile-back-btn">←</button>
+          <span id="chat-title"># Public Chat</span>
+        </div>
+
+        <!-- Csoportvezetői panel -->
+        <div class="admin-bar" id="group-admin-bar" style="display:none;">
+          <strong>Vezető:</strong>
+          <select id="add-friend-to-group-select">
+            <option value="">-- Barát hozzáadása --</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-success" id="add-member-btn">+</button>
+
+          <input type="text" id="rename-group-input" placeholder="Új csoportnév..." style="width:130px;" />
+          <button type="button" class="btn btn-sm btn-warning" id="rename-group-btn">Átnevezés</button>
+          <button type="button" class="btn btn-sm btn-danger" id="delete-group-btn">Törlés</button>
+
+          <div id="group-members-manage" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; width:100%;"></div>
+        </div>
+
+        <div class="messages" id="messages-container"></div>
+
+        <div class="chat-input-bar">
+          <input type="text" id="message-input" placeholder="Írj egy üzenetet..." />
+          <button type="button" class="btn btn-sm" id="send-btn" style="padding: 0 18px;">Küldés</button>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- MŰKÖDÉST VEZÉRLŐ PROGRAMKÓD -->
-    <script>
-        // A képekről leolvasott pontos adatok listája
-        const productDetails = {
-            pants: `
-                <ul>
-                    <li>BAGGY FAZON</li>
-                    <li>ELÖL KÖZÉPEN ÍVESEN: VELTREX FELIRAT</li>
-                    <li>KÉT OLDALT CIPZÁRAS ZSEB (LOGÓS HÚZÓVAL)</li>
-                    <li>HÁTUL BAL OLDALT EGY KICSI ZSEB</li>
-                    <li>100% PAMUT ANYAG</li>
-                    <li>SZÍN: FEKETE</li>
-                    <li>KÉNYELMES, MINŐSÉGI KIVITELEZÉS</li>
-                </ul>
-            `,
-            tshirt: `
-                <ul>
-                    <li>100% PAMUT ANYAG</li>
-                    <li>PRÉMIUM MINŐSÉG</li>
-                    <li>HÍMZETT LOGÓ ELÖL</li>
-                    <li>HÁTUL: VELTREX HÍMZÉS</li>
-                    <li>KÉNYELMES, LAZA FAZON</li>
-                    <li>TARTÓS ÉS KOPÁSÁLLÓ</li>
-                    <li>MINIMALISTA DESIGN</li>
-                    <li>OLDALÁN VAJ SZÍNŰ BETÉTEK</li>
-                    <li>GALLÉR VAJ SZÍNŰ KÖRBEN</li>
-                </ul>
-            `
-        };
+  <script>
+    window.isRegisterMode = false;
 
-        function openProduct(name, imgSrc, type) {
-            document.getElementById('modalTitle').innerText = name;
-            document.getElementById('modalImg').src = imgSrc;
-            document.getElementById('modalDescription').innerHTML = productDetails[type];
-            document.getElementById('productModal').classList.add('active');
+    window.switchAuthTab = function(registerMode) {
+      window.isRegisterMode = registerMode;
+      document.getElementById("tab-login").classList.toggle("active", !registerMode);
+      document.getElementById("tab-register").classList.toggle("active", registerMode);
+      document.getElementById("auth-submit").textContent = registerMode ? "Regisztráció" : "Bejelentkezés";
+      document.getElementById("auth-error").textContent = "";
+    };
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Nem sikerült betölteni: " + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function bootApp() {
+      const host = ["www", "gstatic", "com"].join(".");
+      const ver = ["10", "14", "1"].join(".");
+      const base = "https://" + host + "/firebasejs/" + ver + "/";
+
+      try {
+        await loadScript(base + "firebase-app-compat.js");
+        await loadScript(base + "firebase-auth-compat.js");
+        await loadScript(base + "firebase-database-compat.js");
+      } catch (e) {
+        document.getElementById("auth-error").textContent = e.message;
+        return;
+      }
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDFtcKI3-mk4UMzeCK2mNHEychh-b423ZE",
+        authDomain: ["real-shooter-c55d9", "firebaseapp", "com"].join("."),
+        databaseURL: "https://" + ["real-shooter-c55d9-default-rtdb", "europe-west1", "firebasedatabase", "app"].join("."),
+        projectId: "real-shooter-c55d9",
+        storageBucket: "real-shooter-c55d9.firebasestorage.app",
+        messagingSenderId: "525777408196",
+        appId: "1:525777408196:web:555c0b0d72627e34f47991",
+        measurementId: "G-45Y8JPMFRK"
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.database();
+
+      let currentUser = null;
+      let currentUsername = "";
+      let activeChat = { type: "public", id: "public", name: "# Public Chat" };
+      let currentMsgRef = null;
+
+      let myFriends = {};
+      let allUsers = {};
+      let allGroups = {};
+      let chatMeta = {};
+      let lastReadMap = {};
+
+      const mainBody = document.getElementById("main-body");
+
+      // Mobil vissza gomb a listához
+      document.getElementById("mobile-back-btn").onclick = () => {
+        mainBody.classList.remove("mobile-chat-open");
+      };
+
+      function formatPseudoEmail(username) {
+        return username.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "_") + "@chathub.local";
+      }
+
+      window.handleAuthSubmit = async function() {
+        const username = document.getElementById("auth-username").value.trim();
+        const password = document.getElementById("auth-password").value;
+        const authError = document.getElementById("auth-error");
+        const authSubmit = document.getElementById("auth-submit");
+        authError.textContent = "";
+
+        if (!username || !password) {
+          authError.textContent = "A felhasználónév és a jelszó megadása együtt kötelező!";
+          return;
         }
 
-        function closeProduct() {
-            document.getElementById('productModal').classList.remove('active');
-        }
+        const email = formatPseudoEmail(username);
+        authSubmit.disabled = true;
+        authSubmit.textContent = "Folyamatban...";
 
-        function closeProductOutside(event) {
-            if (event.target.classList.contains('modal-overlay')) {
-                closeProduct();
+        try {
+          if (window.isRegisterMode) {
+            const unameSnap = await db.ref("usernames/" + username.toLowerCase()).get();
+            if (unameSnap.exists()) {
+              authError.textContent = "Ez a felhasználónév már foglalt!";
+              return;
             }
+            const cred = await auth.createUserWithEmailAndPassword(email, password);
+            await db.ref("users/" + cred.user.uid).set({ username: username });
+            await db.ref("usernames/" + username.toLowerCase()).set(cred.user.uid);
+          } else {
+            await auth.signInWithEmailAndPassword(email, password);
+          }
+        } catch (err) {
+          authError.textContent = "Hiba: " + err.message;
+        } finally {
+          authSubmit.disabled = false;
+          authSubmit.textContent = window.isRegisterMode ? "Regisztráció" : "Bejelentkezés";
+        }
+      };
+
+      document.getElementById("logout-btn").onclick = () => auth.signOut();
+
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+          document.getElementById("auth-screen").style.display = "block";
+          document.getElementById("app-screen").style.display = "none";
+          return;
+        }
+        currentUser = user;
+        const snap = await db.ref("users/" + user.uid + "/username").get();
+        currentUsername = snap.val() || user.email.split("@")[0];
+        document.getElementById("current-user-label").textContent = "👤 " + currentUsername;
+
+        document.getElementById("auth-screen").style.display = "none";
+        document.getElementById("app-screen").style.display = "flex";
+
+        initListeners();
+        // Mobilon alapból a listát mutatjuk belépéskor, gépen a Public Chatet
+        openChat("public", "public", "# Public Chat", false);
+      });
+
+      const modeGroupBtn = document.getElementById("mode-group");
+      const modeFriendsBtn = document.getElementById("mode-friends");
+      const sidebarGroup = document.getElementById("sidebar-group");
+      const sidebarFriends = document.getElementById("sidebar-friends");
+
+      modeGroupBtn.onclick = () => {
+        modeGroupBtn.classList.add("active");
+        modeFriendsBtn.classList.remove("active");
+        sidebarGroup.style.display = "block";
+        sidebarFriends.style.display = "none";
+        mainBody.classList.remove("mobile-chat-open");
+        renderGroupsList();
+      };
+
+      modeFriendsBtn.onclick = () => {
+        modeFriendsBtn.classList.add("active");
+        modeGroupBtn.classList.remove("active");
+        sidebarFriends.style.display = "block";
+        sidebarGroup.style.display = "none";
+        mainBody.classList.remove("mobile-chat-open");
+        renderFriendsList();
+      };
+
+      function markChatAsRead(chatKey) {
+        if (!currentUser) return;
+        const now = Date.now();
+        lastReadMap[chatKey] = now;
+        db.ref(`userReads/${currentUser.uid}/${chatKey}`).set(now);
+        updateNavHighlights();
+      }
+
+      function isChatUnread(chatKey) {
+        const meta = chatMeta[chatKey];
+        if (!meta || !meta.lastMessageAt) return false;
+        if (meta.lastSenderUid === currentUser.uid) return false;
+        const lastRead = lastReadMap[chatKey] || 0;
+        return meta.lastMessageAt > lastRead;
+      }
+
+      function updateNavHighlights() {
+        let hasUnreadGroup = false;
+        Object.entries(allGroups).forEach(([gid, gdata]) => {
+          const isMember = gdata.members && gdata.members[currentUser.uid];
+          const isOwner = gdata.owner === currentUser.uid;
+          if (!isMember && !isOwner) return;
+          if (isChatUnread("group_" + gid)) hasUnreadGroup = true;
+        });
+
+        let hasUnreadFriend = false;
+        Object.keys(myFriends).forEach((fUid) => {
+          const dmId = [currentUser.uid, fUid].sort().join("_");
+          if (isChatUnread("dm_" + dmId)) hasUnreadFriend = true;
+        });
+
+        modeGroupBtn.classList.toggle("has-unread", hasUnreadGroup);
+        modeFriendsBtn.classList.toggle("has-unread", hasUnreadFriend);
+      }
+
+      function initListeners() {
+        db.ref("users").on("value", (snap) => {
+          allUsers = snap.val() || {};
+          renderFriendsList();
+        });
+
+        db.ref("friends/" + currentUser.uid).on("value", (snap) => {
+          myFriends = snap.val() || {};
+          renderFriendsList();
+          updateAdminDropdown();
+          updateNavHighlights();
+        });
+
+        db.ref("chatMeta").on("value", (snap) => {
+          chatMeta = snap.val() || {};
+          const isMobileChatVisible = window.innerWidth > 768 || mainBody.classList.contains("mobile-chat-open");
+          if (isMobileChatVisible) {
+            if (activeChat.type === "group") markChatAsRead("group_" + activeChat.id);
+            if (activeChat.type === "dm") markChatAsRead("dm_" + activeChat.id);
+          }
+
+          renderGroupsList();
+          renderFriendsList();
+          updateNavHighlights();
+        });
+
+        db.ref("userReads/" + currentUser.uid).on("value", (snap) => {
+          lastReadMap = snap.val() || {};
+          renderGroupsList();
+          renderFriendsList();
+          updateNavHighlights();
+        });
+
+        db.ref("friendRequests/" + currentUser.uid).on("value", (snap) => {
+          const reqs = snap.val() || {};
+          const keys = Object.keys(reqs);
+          const badge = document.getElementById("mail-badge");
+          const list = document.getElementById("friend-requests-list");
+
+          if (keys.length > 0) {
+            badge.style.display = "inline-block";
+            badge.textContent = keys.length;
+            list.innerHTML = "";
+            keys.forEach((senderUid) => {
+              const senderName = reqs[senderUid].fromUsername;
+              const div = document.createElement("div");
+              div.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin-top:6px;";
+              div.innerHTML = `<span>${escapeHtml(senderName)}</span>`;
+
+              const btnWrap = document.createElement("div");
+              const accBtn = document.createElement("button");
+              accBtn.className = "btn btn-sm btn-success";
+              accBtn.textContent = "✓";
+              accBtn.onclick = async () => {
+                await db.ref(`friends/${currentUser.uid}/${senderUid}`).set(senderName);
+                await db.ref(`friends/${senderUid}/${currentUser.uid}`).set(currentUsername);
+                await db.ref(`friendRequests/${currentUser.uid}/${senderUid}`).remove();
+              };
+
+              const decBtn = document.createElement("button");
+              decBtn.className = "btn btn-sm btn-danger";
+              decBtn.style.marginLeft = "4px";
+              decBtn.textContent = "✕";
+              decBtn.onclick = () => db.ref(`friendRequests/${currentUser.uid}/${senderUid}`).remove();
+
+              btnWrap.append(accBtn, decBtn);
+              div.appendChild(btnWrap);
+              list.appendChild(div);
+            });
+          } else {
+            badge.style.display = "none";
+            list.textContent = "Nincs új kérelem.";
+          }
+        });
+
+        db.ref("groups").on("value", (snap) => {
+          allGroups = snap.val() || {};
+          renderGroupsList();
+          updateNavHighlights();
+
+          if (activeChat.type === "group") {
+            const currentG = allGroups[activeChat.id];
+            if (!currentG) {
+              openChat("public", "public", "# Public Chat", false);
+            } else if (!currentG.members?.[currentUser.uid] && currentG.owner !== currentUser.uid) {
+              alert("Eltávolítottak ebből a csoportból.");
+              openChat("public", "public", "# Public Chat", false);
+            } else {
+              document.getElementById("chat-title").textContent = "👥 " + currentG.name;
+              renderGroupAdminBar(activeChat.id, currentG);
+            }
+          }
+        });
+      }
+
+      function renderGroupsList() {
+        const groupList = document.getElementById("group-list");
+        groupList.innerHTML = "";
+
+        const visibleGroups = Object.entries(allGroups).filter(([gid, gdata]) => {
+          const isMember = gdata.members && gdata.members[currentUser.uid];
+          const isOwner = gdata.owner === currentUser.uid;
+          return isMember || isOwner;
+        });
+
+        visibleGroups.sort((a, b) => {
+          const timeA = chatMeta["group_" + a[0]]?.lastMessageAt || a[1].createdAt || 0;
+          const timeB = chatMeta["group_" + b[0]]?.lastMessageAt || b[1].createdAt || 0;
+          return timeB - timeA;
+        });
+
+        visibleGroups.forEach(([gid, gdata]) => {
+          const isOwner = gdata.owner === currentUser.uid;
+          const isActive = activeChat.type === "group" && activeChat.id === gid;
+          const unread = isChatUnread("group_" + gid);
+
+          const item = document.createElement("div");
+          item.className = "list-item" + (isActive ? " active" : "") + (unread ? " unread-item" : "");
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = "👥 " + gdata.name + (isOwner ? " (Vezető)" : "");
+          item.appendChild(labelSpan);
+
+          if (unread) {
+            const pill = document.createElement("span");
+            pill.className = "unread-pill";
+            pill.textContent = "ÚJ";
+            item.appendChild(pill);
+          }
+
+          item.onclick = () => openChat("group", gid, "👥 " + gdata.name, true);
+          groupList.appendChild(item);
+        });
+      }
+
+      function renderFriendsList() {
+        const list = document.getElementById("friends-list");
+        list.innerHTML = "";
+
+        const friendEntries = Object.entries(myFriends);
+
+        friendEntries.sort((a, b) => {
+          const dmA = [currentUser.uid, a[0]].sort().join("_");
+          const dmB = [currentUser.uid, b[0]].sort().join("_");
+          const timeA = chatMeta["dm_" + dmA]?.lastMessageAt || 0;
+          const timeB = chatMeta["dm_" + dmB]?.lastMessageAt || 0;
+          return timeB - timeA;
+        });
+
+        friendEntries.forEach(([fUid, fName]) => {
+          const dmId = [currentUser.uid, fUid].sort().join("_");
+          const isActive = activeChat.type === "dm" && activeChat.id === dmId;
+          const unread = isChatUnread("dm_" + dmId);
+
+          const item = document.createElement("div");
+          item.className = "list-item" + (isActive ? " active" : "") + (unread ? " unread-item" : "");
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = "💬 " + fName;
+          item.appendChild(labelSpan);
+
+          if (unread) {
+            const pill = document.createElement("span");
+            pill.className = "unread-pill";
+            pill.textContent = "ÚJ";
+            item.appendChild(pill);
+          }
+
+          item.onclick = () => openChat("dm", dmId, "💬 " + fName, true);
+          list.appendChild(item);
+        });
+      }
+
+      document.getElementById("mail-toggle-btn").onclick = () => {
+        const box = document.getElementById("mail-box");
+        box.style.display = box.style.display === "none" ? "block" : "none";
+      };
+
+      document.getElementById("friend-search-btn").onclick = async () => {
+        const q = document.getElementById("friend-search-input").value.trim().toLowerCase();
+        const box = document.getElementById("search-result-box");
+        if (!q) { box.style.display = "none"; return; }
+
+        box.style.display = "block";
+        const uidSnap = await db.ref("usernames/" + q).get();
+        if (!uidSnap.exists()) {
+          box.textContent = "Nincs ilyen felhasználó.";
+          return;
         }
 
-             // KÉPNAGYÍTÓ RENDSZER LOGIKÁJA
-        function zoomImage() {
-            const currentImgSrc = document.getElementById('modalImg').src;
-            document.getElementById('zoomImg').src = currentImgSrc;
-            document.getElementById('zoomOverlay').classList.add('active');
+        const targetUid = uidSnap.val();
+        if (targetUid === currentUser.uid) {
+          box.textContent = "Ez te vagy!";
+          return;
         }
 
-        function closeZoom() {
-            document.getElementById('zoomOverlay').classList.remove('active');
+        const targetName = allUsers[targetUid]?.username || q;
+        if (myFriends[targetUid]) {
+          box.textContent = `${targetName} már a barátod.`;
+          return;
         }
-    </script>
+
+        box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;">
+          <span>${escapeHtml(targetName)}</span>
+          <button type="button" class="btn btn-sm" id="send-req-btn">Bejelölés</button>
+        </div>`;
+
+        document.getElementById("send-req-btn").onclick = async () => {
+          await db.ref(`friendRequests/${targetUid}/${currentUser.uid}`).set({
+            fromUsername: currentUsername
+          });
+          box.textContent = "Baráti kérelem elküldve!";
+        };
+      };
+
+      document.getElementById("create-group-btn").onclick = async () => {
+        const nameInput = document.getElementById("new-group-name");
+        const name = nameInput.value.trim();
+        if (!name) return;
+
+        const now = Date.now();
+        const newGroupRef = db.ref("groups").push();
+        await newGroupRef.set({
+          name: name,
+          owner: currentUser.uid,
+          createdAt: now,
+          members: { [currentUser.uid]: currentUsername }
+        });
+        await db.ref("chatMeta/group_" + newGroupRef.key).set({
+          lastMessageAt: now,
+          lastSenderUid: currentUser.uid
+        });
+        nameInput.value = "";
+        openChat("group", newGroupRef.key, "👥 " + name, true);
+      };
+
+      function updateAdminDropdown() {
+        const sel = document.getElementById("add-friend-to-group-select");
+        sel.innerHTML = `<option value="">-- Barát hozzáadása --</option>`;
+        Object.entries(myFriends).forEach(([uid, name]) => {
+          const opt = document.createElement("option");
+          opt.value = uid;
+          opt.textContent = name;
+          sel.appendChild(opt);
+        });
+      }
+
+      document.getElementById("add-member-btn").onclick = async () => {
+        if (activeChat.type !== "group") return;
+        const sel = document.getElementById("add-friend-to-group-select");
+        const targetUid = sel.value;
+        if (!targetUid) return;
+        try {
+          await db.ref(`groups/${activeChat.id}/members/${targetUid}`).set(myFriends[targetUid]);
+        } catch (err) {
+          alert("Hiba a hozzáadáskor: " + err.message);
+        }
+      };
+
+      document.getElementById("rename-group-btn").onclick = async () => {
+        if (activeChat.type !== "group") return;
+        const renameInput = document.getElementById("rename-group-input");
+        const newName = renameInput.value.trim();
+        if (!newName) {
+          alert("Írd be az új csoportnevet az Átnevezés melletti mezőbe!");
+          return;
+        }
+        try {
+          await db.ref(`groups/${activeChat.id}/name`).set(newName);
+          renameInput.value = "";
+        } catch (err) {
+          alert("Átnevezési hiba: " + err.message);
+        }
+      };
+
+      document.getElementById("delete-group-btn").onclick = async () => {
+        if (activeChat.type !== "group") return;
+        const gidToDelete = activeChat.id;
+        try {
+          await db.ref(`messages/groups/${gidToDelete}`).remove();
+          await db.ref(`chatMeta/group_${gidToDelete}`).remove();
+          await db.ref(`groups/${gidToDelete}`).remove();
+          openChat("public", "public", "# Public Chat", false);
+        } catch (err) {
+          alert("Törlési hiba: " + err.message);
+        }
+      };
+
+      function renderGroupAdminBar(gid, gdata) {
+        const adminBar = document.getElementById("group-admin-bar");
+        if (gdata.owner !== currentUser.uid) {
+          adminBar.style.display = "none";
+          return;
+        }
+        adminBar.style.display = "flex";
+        updateAdminDropdown();
+
+        const membersManage = document.getElementById("group-members-manage");
+        membersManage.innerHTML = "<span>Tagok:</span>";
+        Object.entries(gdata.members || {}).forEach(([mUid, mName]) => {
+          if (mUid === currentUser.uid) return;
+          const tag = document.createElement("span");
+          tag.className = "member-tag";
+          tag.innerHTML = `${escapeHtml(mName)} <button type="button" class="btn btn-sm btn-danger" style="padding:1px 5px;">Kitilt</button>`;
+          tag.querySelector("button").onclick = () => {
+            db.ref(`groups/${gid}/members/${mUid}`).remove();
+          };
+          membersManage.appendChild(tag);
+        });
+      }
+
+      document.getElementById("btn-public-chat").onclick = () => {
+        openChat("public", "public", "# Public Chat", true);
+      };
+
+      function openChat(type, id, title, openOnMobile = true) {
+        if (currentMsgRef) {
+          currentMsgRef.off();
+          currentMsgRef = null;
+        }
+
+        activeChat = { type, id, name: title };
+        document.getElementById("chat-title").textContent = title;
+        document.getElementById("group-admin-bar").style.display = "none";
+
+        if (openOnMobile) {
+          mainBody.classList.add("mobile-chat-open");
+        } else {
+          mainBody.classList.remove("mobile-chat-open");
+        }
+
+        document.querySelectorAll(".list-item").forEach(el => el.classList.remove("active"));
+        if (type === "public") document.getElementById("btn-public-chat").classList.add("active");
+
+        let path = "messages/public";
+        if (type === "group") {
+          path = "messages/groups/" + id;
+          if (openOnMobile || window.innerWidth > 768) markChatAsRead("group_" + id);
+          db.ref("groups/" + id).get().then(snap => {
+            if (snap.exists()) renderGroupAdminBar(id, snap.val());
+          });
+        } else if (type === "dm") {
+          path = "messages/dms/" + id;
+          if (openOnMobile || window.innerWidth > 768) markChatAsRead("dm_" + id);
+        }
+
+        renderGroupsList();
+        renderFriendsList();
+
+        const msgContainer = document.getElementById("messages-container");
+        msgContainer.innerHTML = "";
+
+        currentMsgRef = db.ref(path);
+        currentMsgRef.on("value", (snap) => {
+          msgContainer.innerHTML = "";
+          const msgs = snap.val() || {};
+          Object.values(msgs).forEach((m) => {
+            const div = document.createElement("div");
+            div.className = "msg" + (m.uid === currentUser.uid ? " mine" : "");
+            div.innerHTML = `<div class="msg-meta">${escapeHtml(m.sender)}</div><div>${escapeHtml(m.text)}</div>`;
+            msgContainer.appendChild(div);
+          });
+          msgContainer.scrollTop = msgContainer.scrollHeight;
+        }, (err) => {
+          alert("Üzenetek betöltési hiba: " + err.message);
+        });
+      }
+
+      async function sendMessage() {
+        const input = document.getElementById("message-input");
+        const text = input.value.trim();
+        if (!text) return;
+
+        const now = Date.now();
+        let path = "messages/public";
+        let metaKey = null;
+
+        if (activeChat.type === "group") {
+          const gSnap = await db.ref("groups/" + activeChat.id).get();
+          const g = gSnap.val();
+          if (!g || (!g.members?.[currentUser.uid] && g.owner !== currentUser.uid)) {
+            alert("Nincs jogosultságod ebbe a csoportba írni!");
+            return;
+          }
+          path = "messages/groups/" + activeChat.id;
+          metaKey = "group_" + activeChat.id;
+        } else if (activeChat.type === "dm") {
+          path = "messages/dms/" + activeChat.id;
+          metaKey = "dm_" + activeChat.id;
+        }
+
+        try {
+          await db.ref(path).push({
+            uid: currentUser.uid,
+            sender: currentUsername,
+            text: text,
+            timestamp: now
+          });
+
+          if (metaKey) {
+            await db.ref("chatMeta/" + metaKey).set({
+              lastMessageAt: now,
+              lastSenderUid: currentUser.uid
+            });
+            markChatAsRead(metaKey);
+          }
+
+          input.value = "";
+        } catch (err) {
+          alert("Üzenetküldési hiba: " + err.message);
+        }
+      }
+
+      document.getElementById("send-btn").onclick = sendMessage;
+      document.getElementById("message-input").onkeydown = (e) => {
+        if (e.key === "Enter") sendMessage();
+      };
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      }
+    }
+
+    bootApp();
+  </script>
 </body>
 </html>
