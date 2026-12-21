@@ -2,24 +2,17 @@
   "name": "ChatHub",
   "short_name": "ChatHub",
   "description": "Csoportok, Barátok, Privát Chat",
-  "start_url": "./index.html",
+  "start_url": "/Chathub/index.html",
+  "scope": "/Chathub/",
   "display": "standalone",
   "background_color": "#1e1f22",
   "theme_color": "#1e1f22",
   "icons": [
     {
-      "src": "cover.png",
+      "src": "basz.jpeg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "cover.png",
-      "sizes": "1024x576",
-      "type": "image/png",
-      "form_factor": "wide"
     }
   ]
 }
