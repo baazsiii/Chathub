@@ -1,5 +1,5 @@
 {
-  "ame": "ChatHub",
+  "name": "ChatHub",
   "short_name": "ChatHub",
   "description": "Csoportok, Barátok, Privát Chat",
   "start_url": "/Chathub/index.html",
