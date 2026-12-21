@@ -9,10 +9,24 @@
   "theme_color": "#1e1f22",
   "icons": [
     {
-      "src": "basz.jpeg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
+      "src": "basz.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "basz.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "basz.jpeg",
+      "sizes": "1024x576",
+      "type": "image/jpeg",
+      "form_factor": "wide"
     }
   ]
 }
